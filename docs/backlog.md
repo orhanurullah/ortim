@@ -1,20 +1,20 @@
 # Ortim Backlog — Canonical View
 
-> **Purpose.** Single source of truth for open work. `tespit.md` is the **append-only chronological discovery log** — an internal, unpublished file kept under `_internal/notes/` (not in the public repo); this file is the **public structured projection** for "what is open right now". When in doubt, this file wins for status queries; tespit.md wins for context/rationale.
+> **Purpose.** Single source of truth for open work: a structured view of "what is open right now".
 >
 > **Last sync:** 2026-05-15 (post execution-stage proof-point on `proofpoint48` — Item 48 SHIPPED + empirical, Item 49 RETRACTED, M3.1 production-ready for happy-path planning + execution; G-1/G-2 added to DEFERRED watch; pytest 404, no regression)
 >
-> **Sync protocol.** Every time a new item is added to tespit.md or an existing one changes status, update the row here in the same edit. Drift between tespit.md and this file is the bug; this file is the canonical layer downstream code (M5 design, future agents) can consume.
+> **Sync protocol.** Every time an item is added or changes status, update its row here in the same edit.
 
 ## Schema
 
 | Field | Meaning |
 |---|---|
-| **ID** | Matches `tespit.md` numbering. `15a`, `41'` style sub-items kept verbatim. |
+| **ID** | Item number. `15a`, `41'` style sub-items kept verbatim. |
 | **Status** | `OPEN` (work pending) · `PARTIAL` (some sub-items done, others not) · `SHIPPED` (verified done) · `DEFERRED` (parked, watching for trigger) · `CLOSED` (observation/superseded, no action) |
 | **Priority** | `P0` blocker · `P1` high · `P2` medium · `P3` low · `—` non-actionable observation |
 | **Pillar** | Vision pillar: 1=Babel, 2-3=Conversational intake/stack/PRD, 4=Method-level/two-shot, 5=RAG, 6=Skills, 7=MCP, 8=Dynamic LLM routing. `?` = unverified mapping (user to confirm). |
-| **Last touched** | Date of latest status change in tespit.md |
+| **Last touched** | Date of latest status change |
 | **Discovery → Resolution** | One-line trace |
 
 > **New items follow the template at [`docs/item-template.md`](./item-template.md).** The template includes a mandatory "Downstream coverage scan" field designed to catch cascade misses like Items 41 → 41' and BaaS-drift → 47 / 47b before they ship.
@@ -34,14 +34,6 @@
 | **39b'** | `cargo test -p` + `go test ./<pkg>/...` scope adapters | P3 | — | 2026-05-14 | Per-runner scope syntax. vitest/pytest/flutter shipped. Defer until first Rust/Go E2E. |
 | **39c** | PRDAnalyst skill-aware (resolve_for_project entry point) | P3 | 6 | 2026-05-14 | Demoted: Worker proven to handle additive PRD↔skill constraints across 3 runs. Ship only if exclusive conflict observed. |
 
-**Strategic open questions** (carried forward; non-implementation):
-
-- **SQ-1** PyPI publish timing — `name="ortim"` reserved? Trigger condition?
-- **SQ-2** Enterprise tier real revenue timeline — M5 ships iskelet; what's the gap to actual sale?
-- **SQ-3** ortim.dev landing page — when?
-- **SQ-4** First hedef segment — agency / fintech / sağlık? Defer until proof-point demo reveals who says "vay be".
-- **SQ-5** TUI library choice for M2 dialog — currently `prompt_toolkit` via typer; revisit if M2 UX feedback demands `textual`.
-
 ---
 
 ## SHIPPED — verified done
@@ -57,7 +49,7 @@
 | **9** | Phase 0 Foundation Hardening (rubric + binary criteria + test-cmd) | 2026-05-08 | 4-5 | Reviewer rubric per-criterion verdict; `unverifiable` → AWAITING_HITL; ban-list; bootstrap `.ai-factory.env`. |
 | **10** | M2 — Conversational Intake & Stack Iteration | 2026-05-13 (item 27) | 2-3 | `INTAKE_DIALOG`/`STACK_DIALOG`/`PRD_DIALOG` states; `ortim discuss`; LockedStack as single source. |
 | **11** | M3 — Skills System | 2026-05-13 (item 31) | 6 | `skills/<scope>/<name>.md` frontmatter; resolver; per-task injection; 5 seed skills. |
-| **12** | M4 — Two-Shot Worker + Cross-task export visibility | 2026-05-13 (item 34) | 4 | (Two-shot was pragmatic-scoped; export-shape catalog was actually shipped — see Item 34 in tespit.md for nuance.) |
+| **12** | M4 — Two-Shot Worker + Cross-task export visibility | 2026-05-13 (item 34) | 4 | (Two-shot was pragmatic-scoped; export-shape catalog was actually shipped — see Item 34.) |
 | **15** | Sandbox-violation feedback in `prior_reasons` | 2026-05-08 (15a) | 5 | `[sandbox]`-tagged feedback; Worker next attempt sees concrete reason. |
 | **15a** | Same as 15 | — | — | (alias) |
 | **15b** | Per-language Worker import skill | 2026-05-13 (M3) | 6 | Subsumed by M3 skills. |
@@ -134,9 +126,8 @@
 - **SHIPPED:** 37+ (Items 43, BaaS-drift, UI-text-match, 47, 47b, 45, README-stale, M3.1.0, M3.1.1 added 2026-05-14)
 - **DEFERRED:** 5 (added 2026-05-16: 2.2-pp Faz 2.2 live proof-point — awaiting local Ollama install; 2.3-pp Faz 2.3 live mutation-test run — DeepSeek, separate session)
 - **CLOSED non-actionable:** 7
-- **Strategic open questions:** 5
 
-**Total surface area covered:** items 1–49 from tespit.md (49 retracted; 48 SHIPPED; latest valid) + sub-items + 2 sentinel watch-list rows (G-1, G-2) + 5 SQ's.
+**Total surface area covered:** items 1–49 (49 retracted; 48 SHIPPED; latest valid) + sub-items + 2 sentinel watch-list rows (G-1, G-2).
 
 ---
 
@@ -144,7 +135,7 @@
 
 | Date | Author | Change |
 |---|---|---|
-| 2026-05-14 | initial extract | First canonical projection from tespit.md 1-2441 |
+| 2026-05-14 | initial extract | First canonical projection |
 | 2026-05-14 | option-A session | Item 43 + BaaS-drift + UI-text-match shipped (prompt/skill fixes). pytest 328 → 331 (+3). OPEN actionable 13 → 10. SHIPPED +3. |
 | 2026-05-14 | option-E (proof-point v4) | Items 47 + 47b shipped mid-run (registry coverage + fake-indexeddb auto-pull). BaaS-drift validated live (autonomous React+Vite pick on first call). Item 43 partial validation (Reviewer suggestion used `key_libraries` field name). UI-text-match not exercised (T-004 not reached — user interrupt after primary signal landed). pytest 331 → 337 (+6). |
 | 2026-05-14 | option-C (Item 45 standalone) | Item 45 closed via prompt-only fix to `agents/architect.md` Call 1 (derivation rules + few-shot). Empirically validated: 5/5 deterministic on v4 PRD. M5 RAG's primary autonomy-jump value claim invalidated — M5 reframed as "foundation for future capabilities" (drift detector, skill mining), not "stabilizer for Item 45". pytest 337 → 339 (+2). |

@@ -118,7 +118,7 @@ def _apply_scope(parts: list[str], scope: str | None) -> list[str]:
 
     Unsupported (legacy workspace-wide behavior preserved): `cargo test`
     (package-name flag, not path), `go test ./...` (replace pattern, not
-    append). Tracked as follow-up item 39b' in tespit.md — adding
+    append). Tracked as follow-up backlog item 39b' — adding
     per-runner adapters there isn't on the M2 critical path.
 
     A `None` or empty `scope` is a no-op — kept so callers without a

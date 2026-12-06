@@ -6,7 +6,7 @@ After M2 STACK_DIALOG lock, every downstream layer (bootstrap, Architect
 Call 2, Documenter) reads this artifact instead of inferring stack from
 deterministic matrices (`_LANG_STACK_BY_TIER_APP`, `_infer_test_cmd_from_rfc`).
 
-Old `tespit.md` items 2 + 17 + 18 stemmed from three layers having
+Backlog items 2 + 17 + 18 stemmed from three layers having
 independent opinions about the stack; LockedStack collapses them to one.
 """
 

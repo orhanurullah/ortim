@@ -101,7 +101,7 @@ ignore = [
     # (ProjectState, WorkspaceMode) are state-machine values that flow
     # into JSON serialization and the audit hash-chain — swapping their
     # base class needs a deliberate, tested pass, not a lint autofix.
-    # Tracked follow-up, not an oversight (Faz-0 CI hardening, 2026-09-20).
+    # Tracked follow-up, not an oversight (CI hardening, 2026-09-20).
     "UP042",
 ]
 

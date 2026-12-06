@@ -48,4 +48,3 @@ The human-facing documentation index. Start here, then follow the links.
 - **Runtime configuration** → `.env.example` + `pyproject.toml`.
 - **Live project state** → `.ortim/` (project mode) or `workspaces/<id>/` (pool legacy) — not version-controlled.
 - **Test fixtures** → `tests/e2e/fixtures/` (small frozen real-LLM snapshots).
-- **Internal notes, plans, marketing kit** → `_internal/` (gitignored, local-only; never published).
