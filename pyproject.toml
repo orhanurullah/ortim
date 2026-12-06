@@ -1,6 +1,6 @@
 [project]
 name = "ortim"
-version = "0.9.6"
+version = "0.10.0"
 description = "Disciplined multi-agent AI software factory: brief -> PRD -> RFC -> task DAG -> reviewed code, with human gates and a hash-chained audit trail"
 readme = "README.md"
 requires-python = ">=3.11"
@@ -44,11 +44,12 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://ortim.dev"
-Documentation = "https://ortim.dev/docs"
+Homepage = "https://github.com/orhanurullah/ortim"
+Documentation = "https://github.com/orhanurullah/ortim/tree/main/docs"
 Source = "https://github.com/orhanurullah/ortim"
 Issues = "https://github.com/orhanurullah/ortim/issues"
 Changelog = "https://github.com/orhanurullah/ortim/blob/main/CHANGELOG.md"
+Developer = "https://ortim.dev"
 
 [project.scripts]
 ortim = "ortim.main:app"

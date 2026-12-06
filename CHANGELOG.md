@@ -8,25 +8,39 @@ starting with v0.8.0 (first public release).
 
 ## [Unreleased]
 
+## [0.10.0] — 2026-12-06
+
+**Ortim is local-only again: the `ortim cloud` command group is removed,**
+and the documentation now lives in this repository.
+
+### Removed
+- **`ortim cloud` command group** (`login / logout / status / orgs / link /
+  sync / policy / share-audit`) together with its client (`ortim.cloud`),
+  the post-run auto-sync, and `docs/cloud.md`. This is a breaking change:
+  `ortim cloud …` now fails with the standard "No such command" error. It
+  also drops two additions that only ever existed on `main` and were never
+  published — the browser device-code login and `share-audit`.
+- **Org-policy enforcement in `execute` / `run-all`** (provider allow-list,
+  mandatory-gate check, policy budget cap). It only ever read a policy
+  cached by `ortim cloud policy`, so it goes with the command. The local
+  gates are unchanged: G1/G2 stay mandatory, G3–G7 fire as before, and
+  the G7 budget cap is still set with `ORTIM_BUDGET_CAP_USD`.
+- `ORTIM_CLOUD_URL` and `ORTIM_CLOUD_CONFIG` are no longer read. Leftover
+  files from earlier releases — `~/.ortim/cloud.toml`, `.ortim/cloud.json`,
+  `.ortim/policy.json` — are ignored and safe to delete.
+
 ### Added
-- **Browser device-code login (`ortim cloud login`, no arguments).**
-  Most platform accounts are Google sign-in and have no password — the
-  email+password login locked them out of the CLI. The default login is
-  now a simplified RFC 8628 flow: the CLI shows a short code, opens
-  `cloud.ortim.dev/device`, and polls until the signed-in user approves.
-  The stored config now also keeps the refresh token. The legacy path
-  survives as `ortim cloud login <email> [--password …]`.
+- **Documentation in the repo:** `docs/concepts.md`, `docs/cli-reference.md`
+  and `docs/providers.md`, indexed from `docs/README.md`.
 - **SECURITY.md** — vulnerability reporting, short threat model, and a
   channel-by-channel table of what leaves your machine (and what never
-  does). docs/cloud.md now documents the sync request schema
-  field-by-field, and the README states plainly that FSL is
-  source-available, not OSI open source.
-- **`ortim cloud share-audit`** — share a project's audit trail as a
-  revocable, read-only public link (`ortim.dev/ortim/audit/<token>`).
-  The page shows the hash-verified event chain without requiring an
-  account; the data is the same redacted metadata `sync` already pushes.
-  The URL is shown exactly once (the server stores only a token hash);
-  links default to a 30-day expiry (`--expires-in-days 1–365`).
+  does). The README states plainly that FSL is source-available, not OSI
+  open source.
+
+### Changed
+- **Package links** (`[project.urls]`): `Homepage` and `Documentation` now
+  point at the GitHub repository and its `docs/` tree; a single
+  `Developer` link points at the developer's site.
 
 ## [0.9.6] — 2026-07-03
 
