@@ -31,7 +31,7 @@ Ortim 0.9'dan itibaren komutlar **cwd-aware**: ilgili workspace'i çalıştığ�
 | Çoklu-arg (`advance`, `execute`, `extend`) | `<cmd> <other-arg> [-p <id>] ...` | `ortim advance prd_approved --note "x"` |
 | Workspace yönetimi | `ortim ls` · `ortim use <id\|name>` · `ortim workspace {show,archive,cleanup,doctor,migrate}` | `ortim use cool-project` |
 
-Farklı dizinden çalışıyorsan veya birden çok workspace varsa hepsinde `--project / -p <id>` flag'i çalışır. Pool legacy workspace ID'leri de positional/flag olarak resolve edilir.
+Farklı dizinden çalışıyorsan veya birden çok workspace varsa workspace ID'sini ver: çoğu komutta pozisyonel (`ortim status <id>`), `advance`, `refine`, `extend` ve `execute` için `--project / -p <id>`. Pool legacy workspace ID'leri de aynı şekilde resolve edilir.
 
 Metadata path'i: project mode'da `<your-dir>/.ortim/` (state.json, audit.jsonl, tasks/, ...). Pool mode'da `workspaces/<id>/`.
 

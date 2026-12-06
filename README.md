@@ -61,7 +61,7 @@ ortim advance prd_approved
 ortim run
 
 # 6) Review the RFC and approve gate G2.
-ortim show --artifact rfc
+cat .ortim/RFC.md             # the RFC is a plain file; open it in your editor
 ortim advance rfc_approved
 
 # 7) Orchestrator generates the task DAG; Worker + Reviewer execute it.
@@ -74,7 +74,7 @@ ortim retro                  # token + USD cost rollup
 ortim drift-check            # RFC ↔ DAG ↔ status integrity
 ```
 
-Every command discovers the workspace from `cwd` (project mode, 0.9+). Run them inside the project directory, or use `--project / -p <id>` from anywhere. `ortim ls` lists every known workspace. Every step's output ends with a `Next: ortim <command>` hint, so you're never left guessing.
+Every command discovers the workspace from `cwd` (project mode, 0.9+). Run them inside the project directory, or pass the workspace id from anywhere — positionally for most commands (`ortim status <id>`), as `--project / -p <id>` for `advance`, `refine`, `extend` and `execute`. `ortim ls` lists every known workspace. Every step's output ends with a `Next: ortim <command>` hint, so you're never left guessing.
 
 → Full tutorial: **[docs/tutorial/getting-started.md](docs/tutorial/getting-started.md)** (~15 minutes from install to a finished project).
 
@@ -235,7 +235,7 @@ ortim budget --by-provider         # token + USD, per provider
 ortim retro                        # multi-axis rollup over the audit log
 ortim drift-check                  # RFC ↔ DAG ↔ status ↔ audit alignment
 ortim audit-verify                 # walk the hash chain, flag tampering
-ortim show --artifact rfc
+ortim show --artifact prd          # print a dialog artifact (intent | stack | prd | scope)
 
 # Iteration
 ortim refine "<feedback>"          # dialog-mode refine
@@ -249,10 +249,10 @@ ortim skill show <name>
 # Workspace management (from anywhere)
 ortim ls                           # all known workspaces; '*' = active
 ortim use <id|name>                # set active pointer (registry-backed)
-ortim status -p <id>               # target a specific workspace
+ortim status <id>                  # target a specific workspace
 ortim workspace archive <id>
 ortim workspace unarchive <id>
-ortim workspace migrate            # upgrade an older layout to the current one
+ortim workspace migrate <pool-id> --to <path>   # move a legacy pool workspace into project mode
 ortim workspace doctor             # diagnose registry / layout issues
 ortim workspace cleanup --older-than 30 --archived-only --yes
 ```
@@ -317,7 +317,7 @@ mypy ortim
 pytest
 ```
 
-799 unit + integration tests, 22 deselected end-to-end baselines (real-LLM fixtures, opt-in with `-m e2e`). Full suite runs in ~37 seconds.
+799 unit + integration tests, 22 deselected end-to-end baselines (real-LLM fixtures, opt-in with `-m e2e`).
 
 ---
 

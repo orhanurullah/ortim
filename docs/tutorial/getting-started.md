@@ -135,7 +135,7 @@ Add `.ortim/` to `.gitignore` if you don't want metadata in version control. Som
 
 **Discovery order:** Ortim resolves which workspace a command targets in this sequence:
 
-1. `--project / -p <id>` flag on the command line (explicit override).
+1. A workspace id on the command line — positional, or `--project / -p <id>` on `advance` / `refine` / `extend` / `execute` (explicit override).
 2. `.ortim/` in the current directory.
 3. `.ortim/` in any parent directory.
 4. `current` pointer in `~/.ortim/registry.json` (set by `ortim use <id|name>`).
@@ -254,7 +254,7 @@ ls
 | `tasks/T-NNN.md` | Per-task brief that the Worker reads | Orchestrator |
 | `state.json` | Project state machine history | runtime |
 
-Print any to the console with `ortim show --artifact prd|rfc|scope|intent|stack` (from inside the workspace).
+Print the dialog artifacts with `ortim show --artifact prd|scope|intent|stack` (from inside the workspace); `RFC.md` and the rest are plain files you open directly.
 
 ### 3.3 Cost check
 
@@ -300,7 +300,7 @@ A `.ortim/` directory now exists in `cwd`. Every subsequent command — `run`, `
 ortim run
 ```
 
-No positional UUID — the command resolves `.ortim/` from `cwd`. If you're elsewhere, pass `--project <id>` or run `ortim use <id>` to set the active context.
+No positional UUID — the command resolves `.ortim/` from `cwd`. If you're elsewhere, pass the workspace id (`ortim run <id>`) or run `ortim use <id>` to set the active context.
 
 `run` calls the appropriate agent for the current state. The first call runs Babel → produces `intent.json` → state advances to `PRD_DRAFTING`.
 
@@ -355,7 +355,7 @@ Architect Call 1 extracts `GoldenPathInputs` from the PRD. If Babel captured `us
 ### 4.6 G2 — RFC approval
 
 ```bash
-ortim show --artifact rfc
+cat .ortim/RFC.md       # the RFC is a plain file; open it in your editor
 ```
 
 Check:
@@ -569,7 +569,7 @@ ortim status
 ortim tasks
 ortim retro
 ortim drift-check
-ortim show --artifact rfc
+ortim show --artifact prd          # dialog artifacts: intent | stack | prd | scope
 
 # Iteration
 ortim refine "<feedback>"          # dialog-mode refine
@@ -578,7 +578,7 @@ ortim extend "<new feature>"       # DONE → delta cycle
 # Workspace management (from anywhere)
 ortim ls                           # all known workspaces; '*' = active
 ortim use cool                     # set active pointer
-ortim status -p 7f3a2b9c1d4e       # target a specific workspace
+ortim status 7f3a2b9c1d4e       # target a specific workspace
 ortim workspace archive <id>
 ortim workspace cleanup --older-than 30 --archived-only --yes
 ```
