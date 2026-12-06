@@ -255,15 +255,9 @@ ortim workspace unarchive <id>
 ortim workspace migrate            # upgrade an older layout to the current one
 ortim workspace doctor             # diagnose registry / layout issues
 ortim workspace cleanup --older-than 30 --archived-only --yes
-
-# Governance & cloud sync (preview — see docs/cloud.md)
-ortim cloud login                  # sign in via browser (device code; Google accounts OK)
-ortim cloud link --org <id>        # link this workspace to an org project
-ortim cloud sync                   # push redacted audit metadata (offline-safe)
-ortim cloud policy                 # pull + show the org governance policy
 ```
 
-Full reference: `ortim --help`.
+Full reference: **[docs/cli-reference.md](docs/cli-reference.md)** and `ortim --help`.
 
 ---
 
@@ -282,25 +276,6 @@ Conditional gates fire mid-execution: **G3** schema/migration, **G4** external A
 
 ---
 
-## Governance & cloud sync (preview)
-
-The audit trail is local-first and works with zero account. For teams that need shared governance, `ortim cloud` adds an **Observer layer** on top — without changing how the pipeline runs:
-
-- **What syncs:** redacted audit metadata + pipeline state only. **Source code is never sent**; PII is redacted before it leaves the machine.
-- **Offline-safe:** if the cloud is unreachable, `ortim cloud sync` prints a warning and exits 0 — the local pipeline is never blocked.
-- **Policy enforcement:** an org policy can pin mandatory gates, an allow-list of providers, and a budget cap; the CLI pulls it and enforces it locally.
-
-```bash
-ortim cloud login                  # browser device-code sign-in (no password needed)
-ortim cloud link --org <id>        # link the current workspace to an org project
-ortim cloud sync                   # push redacted metadata
-ortim cloud policy                 # show the org's governance rules
-```
-
-This is an early **preview** pointing at `cloud.ortim.dev`; access is invite-only while it's being scoped. Full payload shape + threat model: **[docs/cloud.md](docs/cloud.md)**.
-
----
-
 ## License
 
 To be precise about what FSL is: Ortim's core is **source-available, not OSI open source** — you can read, build, modify, and use it in production for free from day one, but each release only becomes Apache-2.0 (true open source) two years after it ships.
@@ -316,7 +291,9 @@ To be precise about what FSL is: Ortim's core is **source-available, not OSI ope
 - **[Why Ortim](docs/why-ortim.md)** — value framing, comparison vs vanilla LLM coding, when to use this vs Cursor/Aider/Claude Code.
 - **[Getting started](docs/tutorial/getting-started.md)** — ~15-minute end-to-end tutorial (greenfield + brownfield).
 - **[Failure recovery runbook](docs/runbook/failure-recovery.md)** — what to do when a task lands in `AWAITING_HITL`, budget gate trips, schema migration fails, etc.
-- **[Cloud governance (preview)](docs/cloud.md)** — `ortim cloud` Observer layer: what syncs (redacted metadata only), offline-safety, org policy enforcement.
+- **[Concepts](docs/concepts.md)** — the pipeline, state machine, gates G1–G7, deterministic scorer, reviewer chain, and audit chain on one page.
+- **[CLI reference](docs/cli-reference.md)** — every command, grouped by purpose.
+- **[Providers & cost](docs/providers.md)** — provider routing, resolution order, and what a run costs.
 - **[Architecture spec](Ortim_Architecture.md)** — full master specification (TR/EN mixed; English-only revision is in flight).
 - **[Golden paths](ortim/_assets/golden-paths/)** — reference docs for each of the 12 tiers (bundled with the package as runtime knowledge assets).
 - **[Skill authoring guide](docs/skills/authoring-guide.md)** — how to inject project-specific patterns into Worker/Reviewer prompts.
@@ -340,7 +317,7 @@ mypy ortim
 pytest
 ```
 
-735 unit + integration tests, 22 deselected end-to-end baselines (real-LLM fixtures, opt-in with `-m e2e`). Full suite runs in ~37 seconds.
+799 unit + integration tests, 22 deselected end-to-end baselines (real-LLM fixtures, opt-in with `-m e2e`). Full suite runs in ~37 seconds.
 
 ---
 
@@ -348,3 +325,4 @@ pytest
 
 - Issues: [github.com/orhanurullah/ortim/issues](https://github.com/orhanurullah/ortim/issues)
 - License questions or commercial inquiries: `contact@ortim.dev`
+- Developed by Ortim — <https://ortim.dev>

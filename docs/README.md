@@ -16,7 +16,9 @@ The human-facing documentation index. Start here, then follow the links.
 | [`tutorial/getting-started.md`](./tutorial/getting-started.md) | You're new — ~15-minute end-to-end walkthrough (greenfield + brownfield). |
 | [`why-ortim.md`](./why-ortim.md) | You want the value framing + comparison vs Cursor / Aider / Claude Code. |
 | [`runbook/failure-recovery.md`](./runbook/failure-recovery.md) | A task landed in `AWAITING_HITL`, a gate tripped, a migration failed. |
-| [`cloud.md`](./cloud.md) | You're evaluating `ortim cloud` (Observer governance layer, preview). |
+| [`concepts.md`](./concepts.md) | You want the model in one page: pipeline, state machine, gates G1–G7, scorer, reviewer chain, audit chain. |
+| [`cli-reference.md`](./cli-reference.md) | You want every command grouped by purpose. |
+| [`providers.md`](./providers.md) | You're choosing LLM providers, routing roles, or estimating what a run costs. |
 | [`local-llm.md`](./local-llm.md) | You want to run Babel/Worker fully local (Ollama / LM Studio). |
 | [`mutation-testing.md`](./mutation-testing.md) | You want to measure the Reviewer chain's catch rate. |
 | [`skills/authoring-guide.md`](./skills/authoring-guide.md) | You're writing a project-specific Worker/Reviewer skill. |
@@ -29,7 +31,9 @@ The human-facing documentation index. Start here, then follow the links.
 **New user:**
 1. [`../README.md`](../README.md) — install + quick start (canonical).
 2. [`tutorial/getting-started.md`](./tutorial/getting-started.md) — first project, gate by gate.
-3. [`runbook/failure-recovery.md`](./runbook/failure-recovery.md) — keep handy for when something stalls.
+3. [`concepts.md`](./concepts.md) — why the pipeline is shaped the way it is.
+4. [`cli-reference.md`](./cli-reference.md) + [`providers.md`](./providers.md) — day-to-day reference.
+5. [`runbook/failure-recovery.md`](./runbook/failure-recovery.md) — keep handy for when something stalls.
 
 **New contributor:**
 1. [`../Ortim_Architecture.md`](../Ortim_Architecture.md) — the system spec (layers, agents, state machine).
