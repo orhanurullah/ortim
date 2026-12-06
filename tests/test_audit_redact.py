@@ -22,7 +22,7 @@ from ortim.audit import AuditLogger, redact_string  # noqa: E402
 
 def test_redact_email_tckn_phone_card_ip() -> None:
     text = (
-        "Customer email orhan@example.com with TC kimlik 12345678901, "
+        "Customer email user@example.com with TC kimlik 12345678901, "
         "phone +90 555 123 45 67, card 4111-1111-1111-1111, IP 192.168.1.10."
     )
     out = redact_string(text)

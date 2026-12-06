@@ -103,7 +103,7 @@ def test_disabled_via_env_overrides_everything(
 # ---------------------------------------------------------------------------
 # Item 39b — per-task scope. The runner appends `task.module_scope` to test
 # commands that support positional path filtering. Without this, ONE broken
-# test contaminates every downstream task's verdict (see tespit.md item 39b).
+# test contaminates every downstream task's verdict (backlog item 39b).
 # ---------------------------------------------------------------------------
 
 
@@ -238,7 +238,7 @@ def test_run_tests_passes_scoped_cmd_to_subprocess(
 
 
 # ---------------------------------------------------------------------------
-# Timeout tree-kill — Faz-0 execution-sandbox hardening. `run_tests` must
+# Timeout tree-kill — execution-sandbox hardening. `run_tests` must
 # kill the whole process tree it spawned, not just the direct child, or a
 # grandchild (watch-mode wrapper, `npx` launcher shim) survives as an
 # orphan after the reported timeout. Uses real subprocesses — this is the
