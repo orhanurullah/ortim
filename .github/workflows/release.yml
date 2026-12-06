@@ -1,6 +1,6 @@
 name: Release
 
-# Faz-0 publish otomasyonu (docs/portfoy-degerlendirme.md §4.8). v0.9.6 was
+# Publish automation. v0.9.6 was
 # published by hand (`twine upload` from a local machine) — no test gate,
 # no reproducible build, an implicit trust in whatever was on disk that day.
 #

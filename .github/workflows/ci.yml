@@ -1,9 +1,8 @@
 name: CI
 
-# Faz-0 güven-tabanı (docs/portfoy-degerlendirme.md §4.8, ortim-core-backend
-# repo). Bir governance/audit aracının kendisi test edilmeden yayınlanamaz —
-# bu workflow'dan önce .github/workflows/ boştu, PyPI'ya (v0.9.6) elle
-# yayınlanıyordu, regresyon koruması yoktu.
+# A governance/audit tool can't ship untested itself. Before this workflow
+# existed, releases up to v0.9.6 were published to PyPI by hand with no
+# regression gate.
 
 on:
   push:
