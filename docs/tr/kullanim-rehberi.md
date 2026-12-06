@@ -163,7 +163,8 @@ DONE
 | **Pool** (legacy) | `workspaces/<id>/` | eski `ortim new` |
 
 Komutları proje dizininin içinden çalıştır. Dışarıdaysan veya birden fazla çalışma alanın varsa,
-her komutta `--project / -p <id>` bayrağı çalışır. `ortim ls` tüm bilinen çalışma alanlarını listeler.
+çalışma alanı ID'sini ver: çoğu komutta konumsal (`ortim status <id>`), `advance`, `refine`, `extend` ve
+`execute` için `--project / -p <id>`. `ortim ls` tüm bilinen çalışma alanlarını listeler.
 
 ### 3.3 `.ortim/` içindeki dosyalar (artefaktlar)
 
@@ -196,7 +197,7 @@ her komutta `--project / -p <id>` bayrağı çalışır. `ortim ls` tüm bilinen
 ### Proje yaşam döngüsü
 - `ortim init "<brief>"` — bulunduğun dizinde `.ortim/` oluştur (greenfield/brownfield otomatik)
 - `ortim run` — sıradaki ajanı çalıştır (Babel→Analyst→Architect→Orchestrator)
-- `ortim scope [--show|--lock|--reset|--set-phase ...]` — MVP kapsam kilidi
+- `ortim scope [--show|--lock|--reset|--set ...]` — MVP kapsam kilidi
 - `ortim lock [-y]` — aktif diyalog durumunu kilitle, sonrakine geç
 - `ortim advance <hedef> [--note ...]` — durumu elle ilerlet (HITL onayları + acil durum)
 - `ortim refine "<geri bildirim>"` — aktif diyalog ajanını geri bildirimle yeniden çağır
@@ -295,7 +296,7 @@ PRD taslağı hazır olunca state `MVP_SCOPE_LOCKING`'e gelir. Burada her özell
 ```bash
 ortim scope --show            # önerilen kapsamı tablo olarak gör (düzenleme yok)
 ortim scope                   # interaktif düzenleme
-ortim scope --set-phase "feature-x=2" --set-phase "feature-y=1"   # headless atama
+ortim scope --set "feature-x=2" --set "feature-y=1"   # headless atama
 ortim scope --reset           # intent.json'dan yeniden tohumla (kullanıcı düzenlemeleri silinir)
 ortim scope --lock            # interaktif düzenlemeyi atla, mevcut kapsamı kilitle ve G1'e geç
 ```
@@ -332,7 +333,7 @@ RFC'yi (tier, stack, modüller, riskler, iki-katmanlı modül tablosu) yazar.
 ### Adım 5 — G2: RFC + Golden Path onayı (ZORUNLU kapı)
 
 ```bash
-ortim show --artifact rfc
+cat .ortim/RFC.md             # RFC düz bir dosyadır; editöründe aç
 ortim advance rfc_approved
 ```
 
@@ -524,7 +525,7 @@ ortim budget --by-provider    # token + USD, sağlayıcı bazında
 ortim retro                   # denetim kaydı üzerinden çok-eksenli özet (maliyet/retry/HITL)
 ortim drift-check             # RFC ↔ DAG ↔ status ↔ audit hizalaması
 ortim audit-verify            # hash zincirini yürü, kurcalamayı işaretle
-ortim show --artifact rfc     # bir artefaktı yazdır (intent|stack|prd|scope|current)
+ortim show --artifact prd     # bir diyalog artefaktını yazdır (intent|stack|prd|scope|current)
 ```
 
 **Denetim kaydını elle incelemek** (Project Mode):
@@ -561,7 +562,7 @@ ortim refine "..." --force        # tur sınırını kasıtlı aş
 
 ### 11.2 `ortim scope` — MVP kapsamı
 
-§5 Adım 2'ye bak. `--show / --lock / --reset / --set-phase` seçenekleriyle faz/öncelik atanır.
+§5 Adım 2'ye bak. `--show / --lock / --reset / --set` seçenekleriyle faz/öncelik atanır.
 
 ### 11.3 `ortim extend` — DONE projeye yeni özellik
 
@@ -624,11 +625,11 @@ Her yerden çalışır:
 ```bash
 ortim ls                               # tüm bilinen çalışma alanları; '*' = aktif
 ortim use <id|name>                    # aktif işaretçiyi ayarla (registry-destekli)
-ortim status -p <id>                   # belirli bir çalışma alanını hedefle
+ortim status <id>                      # belirli bir çalışma alanını hedefle
 ortim workspace show <id>
 ortim workspace archive <id>           # arşivle (mutasyon engellenir)
 ortim workspace unarchive <id>
-ortim workspace migrate                # eski layout'u güncel düzene taşı
+ortim workspace migrate <pool-id> --to <yol>   # eski pool çalışma alanını Project Mode'a taşı
 ortim workspace doctor                 # registry / layout sorunlarını teşhis et
 ortim workspace cleanup --older-than 30 --archived-only --yes
 ```
@@ -637,7 +638,7 @@ ortim workspace cleanup --older-than 30 --archived-only --yes
 > denemeleri engellenir. Önce `ortim workspace unarchive <id>`.
 
 > **Durum — eski pool çalışma alanları:** Komutlar pool ID'lerini hem konumsal argüman hem `-p` bayrağıyla
-> çözer. Project Mode'a taşımak için `ortim workspace migrate`.
+> çözer. Project Mode'a taşımak için `ortim workspace migrate <pool-id> --to <yol>`.
 
 ---
 
@@ -894,7 +895,7 @@ ortim scope --lock                         # kapsamı kilitle → G1
 ortim show --artifact prd
 ortim advance prd_approved                 # G1
 ortim run                                  # Architect → RFC
-ortim show --artifact rfc
+cat .ortim/RFC.md                          # RFC'yi incele (düz dosya)
 ortim advance rfc_approved                 # G2
 ortim run                                  # Orchestrator → tasks_ready
 ortim run-all --phase 1                    # MVP görevleri

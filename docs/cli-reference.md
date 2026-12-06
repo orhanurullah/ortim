@@ -1,7 +1,9 @@
 # CLI reference
 
 Every command discovers the workspace from `cwd` (project mode, 0.9+). Run them inside the
-project directory, or target one from anywhere with `--project / -p <id>`. For the full,
+project directory, or pass the workspace id from anywhere — positionally for most commands
+(`ortim status <id>`), as `--project / -p <id>` for `advance`, `refine`, `extend` and
+`execute`. For the full,
 always-current surface run `ortim --help`; every subcommand supports `--help` too.
 
 > Every `run`, `show`, `status`, and `advance` ends with a **`Next: ortim <command>`**
@@ -124,11 +126,11 @@ These work from anywhere — the registry tracks every known workspace.
 ```bash
 ortim ls                           # all known workspaces; '*' marks the active one
 ortim use <id|name>                # set the active pointer
-ortim status -p <id>               # target a specific workspace
+ortim status <id>                  # target a specific workspace
 ortim workspace show <id>          # workspace metadata
 ortim workspace archive <id>       # hide + freeze (files untouched)
 ortim workspace unarchive <id>
-ortim workspace migrate            # upgrade an older layout to the current one
+ortim workspace migrate <pool-id> --to <path>   # move a legacy pool workspace into project mode
 ortim workspace doctor             # diagnose registry / layout issues
 ortim workspace cleanup --older-than 30 --archived-only          # dry run: lists what would go
 ortim workspace cleanup --older-than 30 --archived-only --yes    # actually delete

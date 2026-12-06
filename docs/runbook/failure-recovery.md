@@ -29,7 +29,7 @@ From Ortim 0.9, commands are **cwd-aware**: they discover the active workspace f
 | Multi-arg (`advance`, `execute`, `extend`) | `<cmd> <other-arg> [-p <id>] ...` | `ortim advance prd_approved --note "x"` |
 | Workspace management | `ortim ls` · `ortim use <id\|name>` · `ortim workspace {show,archive,cleanup,doctor,migrate}` | `ortim use cool-project` |
 
-From outside the project directory, or when multiple workspaces exist, the `--project / -p <id>` flag works on every command. Legacy pool workspace IDs also resolve as positional or via the flag.
+From outside the project directory, or when multiple workspaces exist, pass the workspace id: positionally for most commands (`ortim status <id>`), as `--project / -p <id>` for `advance`, `refine`, `extend` and `execute`. Legacy pool workspace IDs resolve the same way.
 
 Metadata location: Project Mode → `<your-dir>/.ortim/` (state.json, audit.jsonl, tasks/, ...). Pool Mode → `workspaces/<id>/`.
 

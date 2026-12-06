@@ -22,7 +22,9 @@ and the documentation now lives in this repository.
   published — the browser device-code login and `share-audit`.
 - **Org-policy enforcement in `execute` / `run-all`** (provider allow-list,
   mandatory-gate check, policy budget cap). It only ever read a policy
-  cached by `ortim cloud policy`, so it goes with the command. The local
+  cached by `ortim cloud policy` in `.ortim/policy.json`, so it goes with
+  the command: that file is no longer read, and a run is no longer
+  rejected with a `policy_violation` audit event. The local
   gates are unchanged: G1/G2 stay mandatory, G3–G7 fire as before, and
   the G7 budget cap is still set with `ORTIM_BUDGET_CAP_USD`.
 - `ORTIM_CLOUD_URL` and `ORTIM_CLOUD_CONFIG` are no longer read. Leftover
@@ -36,6 +38,15 @@ and the documentation now lives in this repository.
   channel-by-channel table of what leaves your machine (and what never
   does). The README states plainly that FSL is source-available, not OSI
   open source.
+
+### Fixed
+- **Docs corrected against the actual CLI.** `ortim show --artifact rfc`
+  never existed (`show` prints the dialog artifacts `intent | stack | prd |
+  scope`; the RFC is the plain file `.ortim/RFC.md`), `ortim status -p <id>`
+  is `ortim status <id>`, `ortim scope --set-phase` is `--set`, and
+  `ortim workspace migrate` needs `<pool-id> --to <path>`. `--project / -p`
+  exists only on `advance`, `refine`, `extend` and `execute`; other
+  commands take the workspace id positionally.
 
 ### Changed
 - **Package links** (`[project.urls]`): `Homepage` and `Documentation` now

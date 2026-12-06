@@ -117,7 +117,7 @@ Ortim 0.9'dan itibaren **project mode** default'tur — git/cargo gibi davranır
 `.gitignore`'a `.ortim/` ekle istersen — metadata'yı versiyon kontrolüne almak opsiyoneldir. (Bazıları PRD/RFC'yi commit'lemek ister; içlerinde `audit.jsonl` ve `.cache/` da olduğundan tamamı commit'lenirse repo'da gürültü olur.)
 
 **Discovery**: Ortim hangi workspace'le çalışacağını şu sırayla bulur:
-1. Komut satırında `--project / -p <id>` flag'i (override)
+1. Komut satırında workspace ID'si — pozisyonel, ya da `advance` / `refine` / `extend` / `execute` için `--project / -p <id>` (override)
 2. Cwd'de `.ortim/` varsa
 3. Cwd'nin parent dizinlerinden ilkinde `.ortim/` varsa
 4. `~/.ortim/registry.json` içindeki **current** pointer (`ortim use <id|name>` ile set edilir)
@@ -236,7 +236,7 @@ ls
 | `tasks/T-NNN.md` | Her task için Worker'ın okuyacağı brief | Orchestrator |
 | `state.json` | Project state machine history | runtime |
 
-`ortim show --artifact prd|rfc|scope|intent|stack` ile herhangi birini konsola bas (cwd-aware; demo dir'inden çalıştır, ya da `--project <id>`).
+Diyalog artefaktlarını `ortim show --artifact prd|scope|intent|stack` ile konsola bas (cwd-aware; demo dir'inden çalıştır, ya da `ortim show <id> --artifact …`); `RFC.md` ve diğerleri düz dosyadır, doğrudan aç.
 
 ### 3.3 Maliyet kontrolü
 
@@ -282,7 +282,7 @@ Next: ortim run (Babel + Analyst; önce `ortim config init` ile provider seç)
 ortim run
 ```
 
-Pozisyonel UUID yok — komut cwd'den `.ortim/`'i bulur. Eğer farklı bir dizinden çalıştırıyorsan `--project <id>` veya `ortim use <id>` ile aktif context'i set et.
+Pozisyonel UUID yok — komut cwd'den `.ortim/`'i bulur. Eğer farklı bir dizinden çalıştırıyorsan workspace ID'sini ver (`ortim run <id>`) veya `ortim use <id>` ile aktif context'i set et.
 
 `run` komutu state'e göre uygun ajanı çağırır. İlk çağrı Babel'i koşturur, intent.json üretir, PRD_DRAFTING state'ine geçer.
 
@@ -339,7 +339,7 @@ Sonra deterministic scorer tier'ı seçer, Architect Call 2 RFC.md drafter.
 ### 4.6 G2 — RFC onayı
 
 ```bash
-ortim show --artifact rfc
+cat .ortim/RFC.md       # RFC düz bir dosyadır; editöründe aç
 ```
 
 Bak:
@@ -552,7 +552,7 @@ ortim status
 ortim tasks
 ortim retro
 ortim drift-check
-ortim show --artifact rfc
+ortim show --artifact prd          # diyalog artefaktları: intent | stack | prd | scope
 
 # İterasyon
 ortim refine "feedback"           # dialog mode
@@ -561,7 +561,7 @@ ortim extend "yeni feature"       # DONE sonrası delta
 # Workspace yönetimi (cwd dışından)
 ortim ls                          # tüm bilinen workspace'ler (* aktif olanı)
 ortim use cool-project            # aktif context'i set et (registry pointer)
-ortim status -p 7f3a2b9c1d4e      # belirli bir workspace'i target'la
+ortim status 7f3a2b9c1d4e      # belirli bir workspace'i target'la
 ortim workspace archive <id>
 ortim workspace cleanup --older-than 30 --archived-only --yes
 ```
