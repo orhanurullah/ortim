@@ -506,38 +506,23 @@ def _maybe_open_schema_gate(project, dag, audit) -> tuple[bool, list[str]]:
     )
     project.save(_globals.WORKSPACE_ROOT)
     return True, list(evidence.task_ids)
-def _effective_budget_cap(policy_cap: float | None) -> float | None:
-    """Tighter of the local env cap and the org policy cap (min of the positive
-    values). Returns None when neither is set → budget gate is a no-op."""
-    caps: list[float] = []
+def _effective_budget_cap() -> float | None:
+    """Budget cap from `ORTIM_BUDGET_CAP_USD`. Returns None when unset or
+    non-positive → budget gate is a no-op."""
     cap_raw = env_get("ORTIM_BUDGET_CAP_USD")
-    if cap_raw:
-        try:
-            v = float(cap_raw)
-            if v > 0:
-                caps.append(v)
-        except ValueError:
-            pass
-    if policy_cap is not None:
-        try:
-            v = float(policy_cap)
-            if v > 0:
-                caps.append(v)
-        except (TypeError, ValueError):
-            pass
-    return min(caps) if caps else None
+    if not cap_raw:
+        return None
+    try:
+        v = float(cap_raw)
+    except ValueError:
+        return None
+    return v if v > 0 else None
 
 
-def _maybe_open_budget_gate(
-    project, audit, policy_cap: float | None = None
-) -> tuple[bool, float, float]:
-    """G7 — when accumulated spend reaches the effective budget cap and the
-    project is still EXECUTING, transition to BUDGET_AWAITING_APPROVAL.
-    Returns `(gated, spent_usd, cap_usd)`.
-
-    The cap is the tighter of `ORTIM_BUDGET_CAP_USD` (local) and the org
-    policy's `budgetCapUsd` (cloud) — so an org-set cap stops the run even
-    when no env cap is configured ("budget cap durdurur" kabul kriteri).
+def _maybe_open_budget_gate(project, audit) -> tuple[bool, float, float]:
+    """G7 — when accumulated spend reaches the budget cap
+    (`ORTIM_BUDGET_CAP_USD`) and the project is still EXECUTING, transition
+    to BUDGET_AWAITING_APPROVAL. Returns `(gated, spent_usd, cap_usd)`.
 
     G7 is the only HITL gate that Ortim_Architecture.md §8 marks
     override-able — a hard ceiling on cost is operationally wrong, but
@@ -546,10 +531,10 @@ def _maybe_open_budget_gate(
     the overage or pause.
 
     No-ops when:
-      * neither env nor policy cap is set (or non-positive)
+      * `ORTIM_BUDGET_CAP_USD` is not set (or non-positive)
       * project state is not EXECUTING (already gated or finalized)
     """
-    cap = _effective_budget_cap(policy_cap)
+    cap = _effective_budget_cap()
     if cap is None:
         return False, 0.0, 0.0
     if project.state != ProjectState.EXECUTING:
@@ -634,122 +619,6 @@ def _maybe_finalize_done(project, status_file, dag, workspace) -> bool:
     project.transition(ProjectState.DONE, actor="executor", note="all tasks done")
     project.save(_globals.WORKSPACE_ROOT)
     return True
-def _cloud_policy_for(workspace):
-    """Cached org governance policy for this workspace (None → degrade, no
-    enforcement). Import-guarded so the cloud layer stays fully optional."""
-    try:
-        from ortim.cloud import hooks as cloud_hooks
-
-        return cloud_hooks.load_effective_policy(workspace)
-    except Exception:
-        return None
-def _policy_cap(policy) -> float | None:
-    return policy.budget_cap_usd if policy is not None else None
-def _enforce_provider_policy(policy, llms, project, audit) -> None:
-    """Hard-reject a run whose configured providers violate the org allowlist,
-    recording a `policy_violation` audit event (detective trail that surfaces
-    in the cloud). No-op when there is no policy or no allowlist."""
-    if policy is None:
-        return
-    from ortim.cloud import hooks as cloud_hooks
-
-    providers = sorted(
-        {getattr(getattr(llm, "config", None), "name", None) for llm in llms}
-        - {None}
-    )
-    bad = cloud_hooks.disallowed_providers(policy, providers)
-    if not bad:
-        return
-    audit.log(
-        "policy_violation",
-        project_id=project.id,
-        kind="provider_not_allowed",
-        providers=bad,
-        allowed=list(policy.allowed_providers),
-    )
-    console.print(
-        f"[red]Policy violation — provider(s) not allowed:[/red] "
-        f"{', '.join(bad)}\n"
-        f"Allowed by org policy: "
-        f"{', '.join(policy.allowed_providers) or 'any'}.\n"
-        f"Switch with [cyan]--provider <allowed>[/cyan] / `ortim config init`, "
-        f"or ask an org admin to update the policy."
-    )
-    raise typer.Exit(code=2)
-def _enforce_mandatory_gates(policy, project, dag, audit) -> None:
-    """Hard-reject a run that has bypassed a gate the org marked mandatory,
-    recording a `policy_violation` (kind=`mandatory_gate_bypassed`). Backs the
-    "zorunlu gate atlanamaz" invariant: a manual `ortim advance` that jumps a
-    schema-approval stop, or a mandatory budget gate with no cap to fire on,
-    is refused before any LLM call. No-op when there is no policy or the org
-    declares no mandatory gates (degrade)."""
-    if policy is None or not policy.mandatory_gates:
-        return
-    from ortim.cloud import hooks as cloud_hooks
-    from ortim.orchestrator import detect_schema_tasks
-
-    schema_required = detect_schema_tasks(dag).triggered
-    # The gate is honored when it can still fire (project at/before the stop)
-    # or already fired in this lifecycle (history shows the approval state).
-    # Without the history check, a legitimately-approved project that is now
-    # EXECUTING would be flagged on the next `execute`/`run-all` invocation.
-    schema_honored = (
-        project.state
-        in (ProjectState.TASKS_READY, ProjectState.SCHEMA_AWAITING_APPROVAL)
-        or any(
-            e.to_state == ProjectState.SCHEMA_AWAITING_APPROVAL
-            for e in project.history
-        )
-    )
-    budget_cap_in_effect = _effective_budget_cap(_policy_cap(policy)) is not None
-
-    bad = cloud_hooks.mandatory_gate_violations(
-        policy,
-        schema_required=schema_required,
-        schema_honored=schema_honored,
-        budget_cap_in_effect=budget_cap_in_effect,
-    )
-    if not bad:
-        return
-    audit.log(
-        "policy_violation",
-        project_id=project.id,
-        kind="mandatory_gate_bypassed",
-        gates=bad,
-        state=project.state.value,
-    )
-    remedies = {
-        "G3": (
-            "schema/migration review (G3) — the DAG changes the schema but "
-            "the run skipped the approval stop. Re-run from `tasks_ready` so "
-            "the gate opens; do not `ortim advance` straight to `executing`."
-        ),
-        "G7": (
-            "budget cap (G7) — marked mandatory but no cap is set, so the gate "
-            "can never fire. Set ORTIM_BUDGET_CAP_USD or an org policy "
-            "`budgetCapUsd`."
-        ),
-    }
-    console.print("[red]Policy violation — mandatory gate(s) bypassed:[/red]")
-    for g in bad:
-        console.print(f"  • {remedies.get(g, g)}")
-    console.print("Or ask an org admin to remove the gate from the policy.")
-    raise typer.Exit(code=2)
-def _auto_sync_after_run(workspace, project, audit) -> None:
-    """Best-effort post-run push of redacted audit + state to the cloud, then
-    refresh the cached policy. Never blocks or fails the run (offline-safe)."""
-    try:
-        from ortim.cloud import hooks as cloud_hooks
-
-        status = cloud_hooks.auto_sync(
-            workspace, current_state=project.state.value, audit_path=audit.path
-        )
-    except Exception:
-        return
-    if status == "deferred":
-        console.print("[dim]cloud sync deferred (offline) — retries next run.[/dim]")
-    elif status:
-        console.print(f"[dim]cloud sync: {status}.[/dim]")
 def execute(
     task_id: str = typer.Argument(..., help="Task ID (T-...)"),
     max_attempts: int = typer.Option(3, help="Max retries after a reject"),
@@ -821,11 +690,6 @@ def execute(
             )
             raise typer.Exit(1)
 
-    # Cloud governance: resolve cached org policy + hard-reject disallowed
-    # providers before any LLM call (degrades silently when unlinked/no policy).
-    policy = _cloud_policy_for(workspace)
-    _enforce_provider_policy(policy, [worker_llm, reviewer_llm], project, audit)
-    _enforce_mandatory_gates(policy, project, dag, audit)
 
     if project.state == ProjectState.TASKS_READY:
         gated, gated_ids = _maybe_open_schema_gate(project, dag, audit)
@@ -842,9 +706,7 @@ def execute(
     # operator may invoke `ortim execute` after `budget_approved` to
     # advance the next task; if the previous overage was just barely
     # tolerated, the next call also gets a fresh decision point.
-    budget_gated, spent, cap = _maybe_open_budget_gate(
-        project, audit, policy_cap=_policy_cap(policy)
-    )
+    budget_gated, spent, cap = _maybe_open_budget_gate(project, audit)
     if budget_gated:
         _print_budget_gate_message(spent, cap)
         raise typer.Exit(code=2)
@@ -893,7 +755,6 @@ def execute(
     finalized = _maybe_finalize_done(project, status_file, dag, workspace)
     if finalized:
         console.print("\n[bold green]All tasks DONE — project complete.[/bold green]")
-    _auto_sync_after_run(workspace, project, audit)
     if not finalized and result.status != TaskStatus.DONE:
         raise typer.Exit(1)
 def run_all(
@@ -950,11 +811,6 @@ def run_all(
         skills,
     ) = _load_for_execute(project_id)
 
-    # Cloud governance: cached org policy + provider allowlist enforcement
-    # (degrades silently when the workspace is unlinked / has no policy).
-    policy = _cloud_policy_for(workspace)
-    _enforce_provider_policy(policy, [worker_llm, reviewer_llm], project, audit)
-    _enforce_mandatory_gates(policy, project, dag, audit)
 
     if parallel:
         try:
@@ -1047,7 +903,6 @@ def run_all(
                 locked_stack=locked_stack,
                 tier=tier,
                 skills=skills,
-                policy_cap=_policy_cap(policy),
             )
     except LockTimeout:
         console.print(
@@ -1090,7 +945,6 @@ def run_all(
             except Exception as e:
                 console.print(f"[yellow]Could not generate README.md automatically: {e}[/yellow]")
 
-    _auto_sync_after_run(workspace, project, audit)
     if not finalized and blocked:
         console.print(
             "\n[yellow]Stopped: at least one task is not DONE. "
@@ -1120,7 +974,6 @@ def _run_all_loop(
     locked_stack=None,
     tier=None,
     skills=None,
-    policy_cap: float | None = None,
 ) -> bool:
     """Run every batch. Returns True if blocked (a task failed and we stopped)."""
     import threading
@@ -1303,9 +1156,7 @@ def _run_all_loop(
         # G7 — check budget cap after every batch. Single check per batch
         # is the right granularity: per-task is noisy, end-of-run is too
         # late (entire DAG could overrun before we notice).
-        budget_gated, spent, cap = _maybe_open_budget_gate(
-            project, audit, policy_cap=policy_cap
-        )
+        budget_gated, spent, cap = _maybe_open_budget_gate(project, audit)
         if budget_gated:
             _print_budget_gate_message(spent, cap)
             blocked = True

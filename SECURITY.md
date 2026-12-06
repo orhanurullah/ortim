@@ -15,23 +15,20 @@ Only the latest released minor version is supported with security fixes.
 
 Ortim is a **local-first** pipeline: your brief, PRD, RFC, task DAG,
 generated code, and audit log all live on your machine. There is no
-server in the loop unless you explicitly opt into `ortim cloud`.
+Ortim server in the loop: the CLI talks only to the LLM provider you
+configure.
 
 **What leaves your machine:**
 
 | Channel | Data | When |
 |---|---|---|
 | LLM provider (BYO key: Anthropic / DeepSeek / your Ollama host) | Prompts built from your brief and pipeline artifacts | Every agent call — this is inherent to using a hosted LLM; use `--provider ollama` for a fully local run |
-| `ortim cloud sync` (opt-in) | Redacted audit **metadata only** — event names, chain hashes, token counts, derived USD cost. A recursive denylist strips `code`, `diff`, `patch`, `prompt`, `response` and every other code-bearing key before anything is sent; the server independently rejects payloads containing them | Only when you run it, on a linked workspace |
 | `ortim demo` (keyless replay) | Nothing — recorded responses are bundled with the package and replayed offline | — |
 
-The exact sync payload schema is documented field-by-field in
-[docs/cloud.md](docs/cloud.md).
-
 **Key handling.** API keys are read from your shell env, `.env`, or
-`~/.ortim/config.toml` — never written to workspaces, audit logs, or the
-cloud. The cloud access token is stored in `~/.ortim/cloud.toml`
-(chmod 600 on POSIX).
+`~/.ortim/config.toml` — never written to workspaces or audit logs.
+Releases before 0.10.0 could store a sync token in `~/.ortim/cloud.toml`;
+that file is no longer read and can be deleted.
 
 **Execution sandbox.** Each generated task carries a `module_scope`; the
 executor rejects *writes* outside it (`executor/sandbox.py`). *Running*
@@ -50,8 +47,7 @@ exec path) is a deliberate, tracked next step, not shipped yet.
 **Audit chain: evidence, not prevention.** The hash-chained audit log
 (`.ortim/audit.jsonl`) is tamper-*evident*, not tamper-*proof*. An
 attacker with write access to the file can rewrite a consistent chain;
-what the chain guarantees is that `ortim audit-verify` (and the control
-plane's independent linkage check, if you sync) can detect edits after
+what the chain guarantees is that `ortim audit-verify` can detect edits after
 the fact. PII redaction runs at write time — redacted fields are hashed
 before they ever reach disk.
 

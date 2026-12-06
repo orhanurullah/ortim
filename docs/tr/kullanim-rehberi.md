@@ -2,8 +2,8 @@
 
 > Bu rehber, Ortim CLI'ın **her adımını ve karşılaşabileceğin her durumu** uçtan uca anlatır:
 > kurulumdan ilk projeye, gate (onay kapısı) yönetiminden hata kurtarmaya, çoklu sağlayıcı
-> yönlendirmesinden bulut yönetişimine kadar. Komut adları ve seçenekler 0.9.5 kod tabanından
-> doğrulanmıştır.
+> yönlendirmesine ve maliyet yönetimine kadar. Komut adları ve seçenekler 0.9.5 kod tabanından
+> doğrulanmıştır; 0.10.0'da `ortim cloud` komut grubu kaldırıldı (bkz. §15).
 >
 > İngilizce muadilleri: [`docs/tutorial/getting-started.md`](../tutorial/getting-started.md) (öğretici),
 > [`docs/runbook/failure-recovery.md`](../runbook/failure-recovery.md) (kurtarma).
@@ -24,7 +24,7 @@
 12. [Çoklu sağlayıcı (LLM) yönlendirmesi](#12-saglayici)
 13. [Workspace (çalışma alanı) yönetimi](#13-workspace)
 14. [Skill (proje-özel desen) sistemi](#14-skill)
-15. [Ortim Cloud — yönetişim (önizleme)](#15-cloud)
+15. [Ortim Cloud — kaldırıldı (0.10.0)](#15-cloud)
 16. [Sorun giderme ve kurtarma — her hata durumu](#16-sorun-giderme)
 17. [Maliyet yönetimi](#17-maliyet)
 18. [Hızlı referans (cheatsheet)](#18-cheatsheet)
@@ -179,7 +179,6 @@ her komutta `--project / -p <id>` bayrağı çalışır. `ortim ls` tüm bilinen
 | `tasks/T-NNN.md` | Görev başına brief + kabul kriterleri |
 | `task_status.json` | Görev başına durum, `last_review_reasons`, retry sayısı |
 | `audit.jsonl` | Hash-zincirli denetim kaydı |
-| `policy.json` | (Cloud bağlıysa) önbelleğe alınmış org politikası |
 | `.ortim.env` | Projeye özel ortam değişkenleri (örn. `ORTIM_TEST_CMD`) |
 
 > `state.json` her zaman gerçeğin kaynağıdır; bir sorunu teşhis ederken doğrudan açmak meşru bir adımdır.
@@ -227,9 +226,6 @@ her komutta `--project / -p <id>` bayrağı çalışır. `ortim ls` tüm bilinen
 
 ### Skill
 - `ortim skill list | show <name>`
-
-### Cloud (önizleme)
-- `ortim cloud login <email> | logout | status | orgs | link --org <id> | sync | policy`
 
 ---
 
@@ -428,10 +424,6 @@ state machine'de görünür). **G4 ve G5** görev-seviyesi kapılardır: ilgili 
 
 > **Durum — bir kapıyı "atlamaya" çalışmak:** State machine seni kasıtlı engeller. `InvalidTransition`
 > hatası alırsan §16.8'e bak; `ortim states` ile yasal geçişleri listele.
-
-> **Durum — Cloud politikası zorunlu kapı dayatıyor:** Org'a bağlıysan (`ortim cloud link`), politika
-> bazı kapıları zorunlu işaretleyebilir. Zorunlu bir kapıyı baypas eden bir run `policy_violation` denetim
-> olayı + `Exit(2)` ile reddedilir. §15'e bak.
 
 ---
 
@@ -667,36 +659,15 @@ Kendi skill'ini yazmak için: [`docs/skills/authoring-guide.md`](../skills/autho
 ---
 
 <a name="15-cloud"></a>
-## 15. Ortim Cloud — yönetişim (önizleme)
+## 15. Ortim Cloud — kaldırıldı (0.10.0)
 
-Denetim izi yerel-öncelikli ve hesapsız çalışır. Paylaşılan yönetişime ihtiyaç duyan ekipler için
-`ortim cloud`, boru hattını **değiştirmeden** üstüne bir **Observer (gözlemci) katmanı** ekler.
+`ortim cloud` komut grubu (login / link / sync / policy / share-audit) 0.10.0 sürümünde kaldırıldı.
+Ortim tamamen yerel çalışır: denetim izi `.ortim/audit.jsonl` içinde kalır ve `ortim audit-verify`
+ile doğrulanır; CLI yalnız yapılandırdığın LLM sağlayıcısına bağlanır.
 
-```bash
-ortim cloud login you@org.com    # cloud.ortim.dev'e kimlik doğrula
-ortim cloud status               # bağlantı + giriş durumu
-ortim cloud orgs                 # üyesi olduğun organizasyonlar
-ortim cloud link --org <id>      # bu çalışma alanını bir org projesine bağla
-ortim cloud sync                 # redakte denetim metadata'sını gönder (offline-güvenli)
-ortim cloud policy               # org yönetişim politikasını çek + göster
-ortim cloud logout
-```
-
-**Önemli güvenceler:**
-- **Ne senkronlanır:** yalnız redakte denetim metadata'sı + boru hattı durumu. **Kaynak kod asla
-  gönderilmez**; PII makineyi terk etmeden önce redakte edilir.
-- **Offline-güvenli:** bulut erişilemezse `cloud sync` uyarı basıp **exit 0** döner — yerel hat asla
-  bloke olmaz; imleç (cursor) ilerlemez.
-- **Politika dayatma:** bir org politikası zorunlu kapıları, izinli sağlayıcı listesini ve bütçe cap'ini
-  sabitleyebilir; CLI bunu çeker ve **yerel olarak** dayatır.
-
-> **Durum — politika ihlali:** İzinsiz bir sağlayıcı veya zorunlu bir kapıyı baypas eden run,
-> `policy_violation` denetim olayı + `Exit(2)` ile reddedilir. Çözüm mesajı her ihlal için yazdırılır.
-
-> **Durum — free-tier / abonelik yok:** Politika boş döner → enforcement kapalı (yerel-degrade). Bu
-> tasarım gereğidir; abonelik sona erince de aynı şekilde degrade olur.
-
-Tam yük şekli + tehdit modeli: [`docs/cloud.md`](../cloud.md).
+Eski sürümden kalan `~/.ortim/cloud.toml` ile çalışma alanındaki `.ortim/cloud.json` / `.ortim/policy.json`
+dosyaları artık okunmaz; silebilirsin. Org politikasıyla gelen sağlayıcı izin listesi ve zorunlu kapı
+dayatması da kalktı. Bütçe sınırı için `ORTIM_BUDGET_CAP_USD` kullanılır (G7).
 
 ---
 
@@ -957,9 +928,6 @@ ortim workspace archive|unarchive|cleanup|migrate|doctor
 ortim run --provider ollama --model qwen2.5-coder:7b
 ortim config set-role architect --provider anthropic
 
-# Cloud (önizleme)
-ortim cloud login <email> / link --org <id> / sync / policy
-
 # Tier scorer (API anahtarsız, deterministik)
 ortim score-tier --state --auth --scale large --compliance KVKK,GDPR --audit-heavy
 ```
@@ -968,5 +936,5 @@ ortim score-tier --state --auth --scale large --compliance KVKK,GDPR --audit-hea
 
 İlgili dokümanlar:
 - [Öğretici (TR)](tutorial/getting-started.md) · [Kurtarma runbook (TR)](runbook/failure-recovery.md)
-- [Neden Ortim (EN)](../why-ortim.md) · [Mimari spec](../../Ortim_Architecture.md) · [Cloud (EN)](../cloud.md)
+- [Neden Ortim (EN)](../why-ortim.md) · [Mimari spec](../../Ortim_Architecture.md)
 - [Changelog](../../CHANGELOG.md)
